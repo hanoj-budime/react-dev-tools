@@ -1,0 +1,66 @@
+import { Braces, KeyRound, Replace, type LucideIcon } from "lucide-react";
+
+export interface ToolMeta {
+  /** Stable id, also used for per-tool storage keys. */
+  id: string;
+  /** Route path, relative to the app base. */
+  path: string;
+  name: string;
+  /** One-line summary used in nav and the command palette. */
+  tagline: string;
+  /** Longer copy for the home page card. */
+  description: string;
+  icon: LucideIcon;
+  /** Tailwind classes for the card/nav accent. */
+  accent: string;
+  keywords: string[];
+  badge?: "beta" | "new";
+}
+
+export const TOOLS: ToolMeta[] = [
+  {
+    id: "encoder-decoder",
+    path: "/encoder-decoder",
+    name: "Encoder / Decoder",
+    tagline: "URL, Base64, Hex, HTML entities, JWT",
+    description:
+      "Convert text between URL, Base64, Base64URL, Hex, HTML entity and Unicode escape formats. Live conversion both ways, with JWT payload decoding built in.",
+    icon: Replace,
+    accent: "from-sky-500 to-blue-600",
+    keywords: ["encode", "decode", "base64", "url", "hex", "html", "jwt", "unicode", "escape"],
+  },
+  {
+    id: "json-viewer",
+    path: "/json-viewer",
+    name: "JSON Viewer & Editor",
+    tagline: "Format, validate, search and explore JSON",
+    description:
+      "Paste, drop or load a JSON file to pretty-print, minify, stringify and validate it. Explore the result as a collapsible tree with path search and copy-to-clipboard.",
+    icon: Braces,
+    accent: "from-emerald-500 to-teal-600",
+    keywords: ["json", "format", "pretty", "minify", "validate", "tree", "viewer", "editor", "stringify"],
+  },
+  {
+    id: "cognito-hosted-ui",
+    path: "/cognito-hosted-ui",
+    name: "Cognito Hosted UI",
+    tagline: "Build and parse AWS Cognito OAuth URLs",
+    description:
+      "Parse an existing AWS Cognito Hosted UI URL or build one from scratch - response type, client id, redirect URI, scopes, identity provider, state and PKCE.",
+    icon: KeyRound,
+    accent: "from-violet-500 to-fuchsia-600",
+    keywords: ["aws", "cognito", "hosted ui", "oauth", "oidc", "authorize", "login", "pkce", "scope"],
+  },
+];
+
+export const toolByPath = (path: string) => TOOLS.find((t) => t.path === path);
+
+export const SITE = {
+  name: "Dev Tools",
+  author: "Hanoj Budime",
+  repo: "https://github.com/hanoj-budime/react-dev-tools",
+  issues: "https://github.com/hanoj-budime/react-dev-tools/issues",
+  linkedin: "https://www.linkedin.com/in/hanoj-budime",
+  github: "https://github.com/hanoj-budime",
+  startYear: 2025,
+};
