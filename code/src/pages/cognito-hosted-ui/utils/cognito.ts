@@ -101,8 +101,8 @@ export function buildUrl(config: CognitoConfig): string {
       url.searchParams.set("code_challenge_method", config.codeChallengeMethod);
     }
 
-    // Cognito documents the scope separator as '+', not '%20'.
-    return url.toString().replace(/%20/g, "+");
+    // URLSearchParams already serialises spaces as '+', which is what Cognito expects.
+    return url.toString();
   } catch {
     return "";
   }

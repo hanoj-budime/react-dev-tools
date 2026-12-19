@@ -14,7 +14,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
       <textarea
         ref={ref}
         spellCheck={false}
-        className={cn("field-control code-font resize-y leading-relaxed", className)}
+        className={cn("field-control code-font resize-y text-[13px] leading-relaxed", className)}
         {...props}
       />
     );

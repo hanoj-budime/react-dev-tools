@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Braces, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { Badge, Button, Card, CardBody, CardHeader, EmptyState } from "@/components/ui";
 import { TreeProvider, useTreeContext } from "../context/TreeContext";
@@ -26,7 +27,7 @@ interface Props {
 }
 
 export function JsonTreePanel({ data, error, highlightPath, hasInput }: Props) {
-  const stats = data !== null && data !== undefined ? computeStats(data) : null;
+  const stats = useMemo(() => (data !== null && data !== undefined ? computeStats(data) : null), [data]);
 
   return (
     <TreeProvider>

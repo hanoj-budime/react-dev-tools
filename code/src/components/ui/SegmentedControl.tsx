@@ -13,6 +13,7 @@ interface Props<T extends string> {
   size?: "sm" | "md";
   className?: string;
   ariaLabel: string;
+  disabled?: boolean;
 }
 
 export function SegmentedControl<T extends string>({
@@ -22,12 +23,13 @@ export function SegmentedControl<T extends string>({
   size = "md",
   className,
   ariaLabel,
+  disabled = false,
 }: Props<T>) {
   return (
     <div
-      role="tablist"
+      role="radiogroup"
       aria-label={ariaLabel}
-      className={cn("inline-flex items-center gap-0.5 rounded-xl border border-line bg-surface-2 p-0.5", className)}
+      className={cn("inline-flex items-center gap-0.5 rounded-xl border border-line bg-surface-2 p-0.5", disabled && "opacity-50", className)}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -35,12 +37,13 @@ export function SegmentedControl<T extends string>({
           <button
             key={opt.value}
             type="button"
-            role="tab"
-            aria-selected={active}
+            role="radio"
+            aria-checked={active}
+            disabled={disabled}
             title={opt.title}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-[0.625rem] font-medium transition-all duration-150",
+              "inline-flex items-center gap-1.5 rounded-lg font-medium transition-all duration-150 disabled:cursor-not-allowed",
               size === "sm" ? "h-7 px-2.5 text-xs" : "h-8 px-3 text-sm",
               active
                 ? "bg-surface text-content shadow-sm"

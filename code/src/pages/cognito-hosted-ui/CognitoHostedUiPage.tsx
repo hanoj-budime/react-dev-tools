@@ -34,7 +34,11 @@ const TOOL = TOOLS.find((t) => t.id === "cognito-hosted-ui")!;
 
 export function CognitoHostedUiPage() {
   const { notify } = useToast();
-  const [config, setConfig] = useLocalStorage<CognitoConfig>("cognito.config", EMPTY_CONFIG);
+  // Merge over the defaults: a config stored by an older build may be missing keys.
+  const [config, setConfig] = useLocalStorage<CognitoConfig>("cognito.config", EMPTY_CONFIG, (stored) => ({
+    ...EMPTY_CONFIG,
+    ...(stored && typeof stored === "object" ? (stored as Partial<CognitoConfig>) : {}),
+  }));
   const [rawUrl, setRawUrl] = useState("");
   const [parseError, setParseError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
@@ -100,7 +104,7 @@ export function CognitoHostedUiPage() {
         title={TOOL.name}
         description="Parse an existing authorization URL, or assemble one field by field."
         actions={
-          <Button onClick={reset} title="Clear every field">
+          <Button size="sm" onClick={reset} title="Clear every field">
             <RotateCcw className="h-4 w-4" />
             Reset
           </Button>
@@ -200,8 +204,8 @@ export function CognitoHostedUiPage() {
               )}
             </Field>
 
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted">Scopes</span>
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Scopes</legend>
               <div className="flex flex-wrap gap-2">
                 {SCOPE_OPTIONS.map((scope) => {
                   const active = config.scopes.includes(scope);
@@ -214,7 +218,7 @@ export function CognitoHostedUiPage() {
                       className={cn(
                         "rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-150 hover:-translate-y-px",
                         active
-                          ? "border-transparent bg-gradient-to-r from-violet-500 to-fuchsia-600 text-white shadow-sm"
+                          ? "border-transparent bg-brand text-brand-fg shadow-sm"
                           : "border-line bg-surface-2 text-muted hover:text-content",
                       )}
                     >
@@ -223,7 +227,7 @@ export function CognitoHostedUiPage() {
                   );
                 })}
               </div>
-            </div>
+            </fieldset>
 
             <Field label="Identity provider" hint="Optional - e.g. Google, LoginWithAmazon or a SAML provider name">
               {(props) => (
@@ -367,7 +371,7 @@ export function CognitoHostedUiPage() {
               value={generatedUrl}
               placeholder="The URL appears here as soon as the required fields are valid."
               aria-label="Generated Hosted UI URL"
-              className="min-h-[7rem] bg-surface-2/70 text-[13px] text-emerald-600 dark:text-emerald-300"
+              className="min-h-[7rem] bg-surface-2/70 text-ok"
             />
 
             {generatedUrl ? (

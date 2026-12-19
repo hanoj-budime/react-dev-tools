@@ -33,6 +33,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       type={type}
+      // An icon-only button has no text, so fall back to its title for a name.
+      aria-label={props["aria-label"] ?? (size === "icon" ? props.title : undefined)}
       className={cn(
         "inline-flex select-none items-center rounded-xl font-medium transition-all duration-150",
         "disabled:cursor-not-allowed disabled:opacity-45",

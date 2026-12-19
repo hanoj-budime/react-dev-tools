@@ -60,6 +60,7 @@ export function JsonSearchBar({ data, onSelectPath, disabled }: Props) {
       setMatches([]);
       setIndex(-1);
       setRegexError(null);
+      onSelectPath("");
       return;
     }
 
@@ -95,7 +96,14 @@ export function JsonSearchBar({ data, onSelectPath, disabled }: Props) {
       const type = typeOf(value);
       const candidate = scope === "key" ? key ?? "" : scope === "value" ? preview(value) : type;
       if (scope === "key" && key === undefined) return;
-      if (matcher(candidate)) {
+      // The type scope is an exact match, otherwise "n" would hit number and null.
+      const hit =
+        scope === "type" && !useRegex
+          ? caseSensitive
+            ? candidate === debouncedQuery
+            : candidate.toLowerCase() === debouncedQuery.toLowerCase()
+          : matcher(candidate);
+      if (hit) {
         collected.push({ path, key, preview: preview(value), type });
       }
     };
@@ -128,10 +136,11 @@ export function JsonSearchBar({ data, onSelectPath, disabled }: Props) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div
+      <fieldset
+        disabled={disabled}
         className={cn(
           "flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-1.5",
-          disabled && "pointer-events-none opacity-50",
+          disabled && "opacity-50",
         )}
       >
         <Search className="h-4 w-4 shrink-0 text-subtle" aria-hidden="true" />
@@ -212,7 +221,7 @@ export function JsonSearchBar({ data, onSelectPath, disabled }: Props) {
         <span className="shrink-0 text-xs tabular-nums text-muted">
           {matches.length ? `${index + 1} / ${matches.length}` : query ? "0 / 0" : ""}
         </span>
-      </div>
+      </fieldset>
 
       {regexError ? (
         <p role="alert" className="text-xs text-danger">

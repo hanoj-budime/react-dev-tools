@@ -85,7 +85,7 @@ export function CommandPalette({ open, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/45 px-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-bg/80 px-4 pt-[12vh] backdrop-blur-sm"
       onMouseDown={onClose}
       role="presentation"
     >

@@ -48,19 +48,31 @@ interface Props {
 }
 
 function TreeNodeBase({ keyName, value, path, depth, selectedPath }: Props) {
-  const { expandSignal, collapseSignal } = useTreeContext();
+  const { action, nonce } = useTreeContext();
   const branch = value !== null && typeof value === "object";
-  const [open, setOpen] = useState(depth < 1);
+
+  // A node that mounts after "expand all" starts open, so the intent cascades
+  // into subtrees that did not exist when the button was pressed.
+  const initialOpen = action === "expand" ? true : action === "collapse" ? false : depth < 1;
+  const [open, setOpen] = useState(initialOpen);
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const { copied, copy } = useCopyToClipboard(1200);
 
+  // React only when the nonce actually changes, so a stale intent never
+  // overrides a branch the user toggled by hand.
+  const seenNonce = useRef(nonce);
   useEffect(() => {
-    if (branch && expandSignal > 0) setOpen(true);
-  }, [branch, expandSignal]);
+    if (seenNonce.current === nonce) return;
+    seenNonce.current = nonce;
+    if (branch) setOpen(action === "expand");
+  }, [branch, nonce, action]);
 
+  // Children mount on first open and stay mounted, so collapsing a parent keeps
+  // the expanded state of everything underneath it.
+  const [hasOpened, setHasOpened] = useState(initialOpen);
   useEffect(() => {
-    if (branch && collapseSignal > 0) setOpen(false);
-  }, [branch, collapseSignal]);
+    if (open) setHasOpened(true);
+  }, [open]);
 
   // Reveal and scroll to the node the search bar selected.
   useEffect(() => {
@@ -122,11 +134,9 @@ function TreeNodeBase({ keyName, value, path, depth, selectedPath }: Props) {
           ) : (
             <span className="truncate">{renderValue(value)}</span>
           )}
-          {!branch || !open ? (
-            <span className="shrink-0 rounded border border-line bg-surface-2 px-1.5 text-[10px] text-subtle">
-              {type}
-            </span>
-          ) : null}
+          <span className="shrink-0 rounded border border-line bg-surface-2 px-1.5 text-[10px] text-subtle">
+            {type}
+          </span>
         </span>
 
         <button
@@ -143,8 +153,8 @@ function TreeNodeBase({ keyName, value, path, depth, selectedPath }: Props) {
         </button>
       </div>
 
-      {branch && open ? (
-        <div className={cn("ml-2 border-l pl-2", style.border)}>
+      {branch && hasOpened ? (
+        <div className={cn("ml-2 border-l pl-2", style.border, !open && "hidden")}>
           {entries.map(([k, v]) => (
             <TreeNode
               key={k}

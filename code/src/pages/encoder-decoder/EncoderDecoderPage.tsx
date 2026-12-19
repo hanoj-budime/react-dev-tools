@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRightLeft, Columns2, Download, Eraser, Rows2, Upload } from "lucide-react";
+import { ArrowRightLeft, ClipboardPaste, Columns2, Download, Eraser, Rows2 } from "lucide-react";
 import {
   Badge,
   Button,
@@ -52,11 +52,13 @@ export function EncoderDecoderPage() {
       notify("JWT is decode-only, so there is nothing to swap.", "warning");
       return;
     }
-    if (!result.value) {
+    // Recompute synchronously: `result` lags the input by the debounce window.
+    const current = runCodec(codec, effectiveMode, input);
+    if (!current.value) {
       setMode((m) => (m === "encode" ? "decode" : "encode"));
       return;
     }
-    setInput(result.value);
+    setInput(current.value);
     setMode((m) => (m === "encode" ? "decode" : "encode"));
   }
 
@@ -128,9 +130,9 @@ export function EncoderDecoderPage() {
                 { value: "encode", label: "Encode" },
                 { value: "decode", label: "Decode" },
               ]}
-              className={cn(codec.decodeOnly && "pointer-events-none opacity-50")}
+              disabled={codec.decodeOnly}
             />
-            <Button onClick={handleSwap} title="Send the result back to the input and flip direction">
+            <Button size="sm" onClick={handleSwap} title="Send the result back to the input and flip direction">
               <ArrowRightLeft className="h-4 w-4" />
               Swap
             </Button>
@@ -139,14 +141,14 @@ export function EncoderDecoderPage() {
       </Card>
 
       <div className={panelClass}>
-        <Card className="min-h-[22rem]">
+        <Card className="min-h-[26rem]">
           <CardHeader
             title="Input"
             subtitle={`${input.length} chars - ${byteLength(input)} bytes`}
             actions={
               <>
                 <Button size="icon" variant="ghost" onClick={handlePaste} title="Paste from clipboard">
-                  <Upload className="h-4 w-4" />
+                  <ClipboardPaste className="h-4 w-4" />
                 </Button>
                 <Button size="icon" variant="ghost" onClick={handleClear} title="Clear input" disabled={!input}>
                   <Eraser className="h-4 w-4" />
@@ -179,7 +181,7 @@ export function EncoderDecoderPage() {
           </CardBody>
         </Card>
 
-        <Card className="min-h-[22rem]">
+        <Card className="min-h-[26rem]">
           <CardHeader
             title="Result"
             subtitle={

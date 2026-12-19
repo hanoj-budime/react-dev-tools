@@ -66,9 +66,13 @@ export function safeParse(text: string): ParseResult {
     return { parsed: normalizeJSON(text), error: null };
   } catch (e) {
     const message = e instanceof Error ? e.message : "Invalid JSON";
-    const match = /at position (\d+)/.exec(message);
-    const position = match ? Number.parseInt(match[1], 10) : null;
-    const { line, column } = locate(text, position);
+    // V8 used to report "at position N"; newer versions report "line N column M".
+    const posMatch = /position (\d+)/.exec(message);
+    const lineMatch = /line (\d+) column (\d+)/.exec(message);
+    const position = posMatch ? Number.parseInt(posMatch[1], 10) : null;
+    const located = locate(text, position);
+    const line = lineMatch ? Number.parseInt(lineMatch[1], 10) : located.line;
+    const column = lineMatch ? Number.parseInt(lineMatch[2], 10) : located.column;
     return { parsed: null, error: { message, position, line, column } };
   }
 }

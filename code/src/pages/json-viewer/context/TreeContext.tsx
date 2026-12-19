@@ -1,8 +1,12 @@
 import { createContext, useContext, useMemo, useState } from "react";
 
+export type TreeAction = "expand" | "collapse" | null;
+
 interface TreeContextValue {
-  expandSignal: number;
-  collapseSignal: number;
+  /** The last expand/collapse-all intent, used as the initial state of new nodes. */
+  action: TreeAction;
+  /** Bumped on every trigger so already-mounted nodes react exactly once. */
+  nonce: number;
   triggerExpand: () => void;
   triggerCollapse: () => void;
 }
@@ -10,17 +14,16 @@ interface TreeContextValue {
 const TreeContext = createContext<TreeContextValue | null>(null);
 
 export function TreeProvider({ children }: { children: React.ReactNode }) {
-  const [expandSignal, setExpandSignal] = useState(0);
-  const [collapseSignal, setCollapseSignal] = useState(0);
+  const [state, setState] = useState<{ action: TreeAction; nonce: number }>({ action: null, nonce: 0 });
 
   const value = useMemo(
     () => ({
-      expandSignal,
-      collapseSignal,
-      triggerExpand: () => setExpandSignal((n) => n + 1),
-      triggerCollapse: () => setCollapseSignal((n) => n + 1),
+      action: state.action,
+      nonce: state.nonce,
+      triggerExpand: () => setState((s) => ({ action: "expand", nonce: s.nonce + 1 })),
+      triggerCollapse: () => setState((s) => ({ action: "collapse", nonce: s.nonce + 1 })),
     }),
-    [expandSignal, collapseSignal],
+    [state],
   );
 
   return <TreeContext.Provider value={value}>{children}</TreeContext.Provider>;

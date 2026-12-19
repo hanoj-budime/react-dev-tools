@@ -22,6 +22,12 @@ export function JsonViewerPage() {
 
   const handleSelectPath = useCallback((path: string) => setHighlightPath(path || null), []);
 
+  // A path from the previous document must not stay selected after a paste.
+  const handleRawChange = useCallback((next: string) => {
+    setRaw(next);
+    setHighlightPath(null);
+  }, []);
+
   const grid = layout === "split" ? "grid grid-cols-1 gap-4 lg:grid-cols-2" : "flex flex-col gap-4";
 
   return (
@@ -48,7 +54,7 @@ export function JsonViewerPage() {
       <JsonSearchBar data={parsed} onSelectPath={handleSelectPath} disabled={parsed === null} />
 
       <div className={grid}>
-        <JsonEditorPanel raw={raw} onChange={setRaw} error={error} />
+        <JsonEditorPanel raw={raw} onChange={handleRawChange} error={error} />
         <JsonTreePanel data={parsed} error={error} highlightPath={highlightPath} hasInput={raw.trim().length > 0} />
       </div>
     </div>

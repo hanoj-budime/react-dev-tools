@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
     "inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-sm font-medium transition-colors",
-    isActive ? "bg-brand/12 text-brand" : "text-muted hover:bg-surface-2 hover:text-content",
+    isActive ? "bg-brand/10 text-brand" : "text-muted hover:bg-surface-2 hover:text-content",
   );
 
 export function Header({ onOpenPalette }: { onOpenPalette: () => void }) {
@@ -36,7 +36,7 @@ export function Header({ onOpenPalette }: { onOpenPalette: () => void }) {
           {TOOLS.map((tool) => (
             <NavLink key={tool.id} to={tool.path} className={navLinkClass}>
               <tool.icon className="h-4 w-4" aria-hidden="true" />
-              {tool.name}
+              {tool.navLabel}
             </NavLink>
           ))}
         </nav>
@@ -85,7 +85,7 @@ export function Header({ onOpenPalette }: { onOpenPalette: () => void }) {
                   className={({ isActive }) =>
                     cn(
                       "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                      isActive ? "bg-brand/12 text-brand" : "text-muted hover:bg-surface-2 hover:text-content",
+                      isActive ? "bg-brand/10 text-brand" : "text-muted hover:bg-surface-2 hover:text-content",
                     )
                   }
                 >

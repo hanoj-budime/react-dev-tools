@@ -6,6 +6,8 @@ export interface ToolMeta {
   /** Route path, relative to the app base. */
   path: string;
   name: string;
+  /** Short, one-word label used in the header nav. */
+  navLabel: string;
   /** One-line summary used in nav and the command palette. */
   tagline: string;
   /** Longer copy for the home page card. */
@@ -22,6 +24,7 @@ export const TOOLS: ToolMeta[] = [
     id: "encoder-decoder",
     path: "/encoder-decoder",
     name: "Encoder / Decoder",
+    navLabel: "Encode",
     tagline: "URL, Base64, Hex, HTML entities, JWT",
     description:
       "Convert text between URL, Base64, Base64URL, Hex, HTML entity and Unicode escape formats. Live conversion both ways, with JWT payload decoding built in.",
@@ -33,6 +36,7 @@ export const TOOLS: ToolMeta[] = [
     id: "json-viewer",
     path: "/json-viewer",
     name: "JSON Viewer & Editor",
+    navLabel: "JSON",
     tagline: "Format, validate, search and explore JSON",
     description:
       "Paste, drop or load a JSON file to pretty-print, minify, stringify and validate it. Explore the result as a collapsible tree with path search and copy-to-clipboard.",
@@ -44,6 +48,7 @@ export const TOOLS: ToolMeta[] = [
     id: "cognito-hosted-ui",
     path: "/cognito-hosted-ui",
     name: "Cognito Hosted UI",
+    navLabel: "Cognito",
     tagline: "Build and parse AWS Cognito OAuth URLs",
     description:
       "Parse an existing AWS Cognito Hosted UI URL or build one from scratch - response type, client id, redirect URI, scopes, identity provider, state and PKCE.",

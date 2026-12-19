@@ -4,13 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export const storageKey = (name: string) => `devtools:${name}`;
 
 /** State mirrored into localStorage, safe when storage is unavailable. */
-export function useLocalStorage<T>(key: string, initial: T) {
+export function useLocalStorage<T>(key: string, initial: T, revive?: (stored: unknown) => T) {
   const fullKey = storageKey(key);
 
   const [value, setValue] = useState<T>(() => {
     try {
       const raw = localStorage.getItem(fullKey);
-      return raw === null ? initial : (JSON.parse(raw) as T);
+      if (raw === null) return initial;
+      const parsed: unknown = JSON.parse(raw);
+      return revive ? revive(parsed) : (parsed as T);
     } catch {
       return initial;
     }
@@ -116,7 +118,8 @@ export function downloadText(filename: string, text: string, mime = "text/plain"
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  // Firefox cancels the download if the blob URL is revoked synchronously.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** Byte length of a string as UTF-8. */

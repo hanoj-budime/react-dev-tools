@@ -114,6 +114,8 @@ export function JsonEditorPanel({ raw, onChange, error }: Props) {
           type="file"
           accept="application/json,.json,.txt"
           className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (file) readFile(file);
