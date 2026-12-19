@@ -45,10 +45,19 @@ const SAMPLES: Record<AlgorithmKind, { label: string; text: string }[]> = {
     { label: "JSON payload", text: '{"event":"order.created","id":"ord_1024","total":49.99}' },
   ],
   hmac: [
-    { label: "Test vector", text: "The quick brown fox jumps over the lazy dog" },
+    { label: "RFC test vector", text: "what do ya want for nothing?" },
+    { label: "Pangram", text: "The quick brown fox jumps over the lazy dog" },
     { label: "Webhook body", text: '{"id":"evt_8812","type":"payment.succeeded"}' },
   ],
 };
+
+const SECRET_KEY_SAMPLES = [
+  { label: "RFC test key", value: "Jefe" },
+  { label: "Webhook secret", value: "demo-webhook-secret" },
+];
+
+const SAMPLE_BUTTON_CLASS =
+  "rounded-full border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-brand hover:text-content";
 
 export function HashPage() {
   const { notify } = useToast();
@@ -167,14 +176,29 @@ export function HashPage() {
     return (
       <Field key={param.id} label={param.label} hint={param.hint}>
         {(props) => (
-          <Input
-            {...props}
-            className="code-font"
-            type="password"
-            autoComplete="off"
-            value={value}
-            onChange={(e) => setParam(param.id, e.target.value)}
-          />
+          <>
+            <Input
+              {...props}
+              className="code-font"
+              type="password"
+              autoComplete="off"
+              value={value}
+              onChange={(e) => setParam(param.id, e.target.value)}
+            />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs text-subtle">Samples:</span>
+              {SECRET_KEY_SAMPLES.map((sample) => (
+                <button
+                  key={sample.label}
+                  type="button"
+                  onClick={() => setParam(param.id, sample.value)}
+                  className={SAMPLE_BUTTON_CLASS}
+                >
+                  {sample.label}
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </Field>
     );
@@ -355,7 +379,7 @@ export function HashPage() {
                         setSource("text");
                         setText(sample.text);
                       }}
-                      className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-brand hover:text-content"
+                      className={SAMPLE_BUTTON_CLASS}
                     >
                       {sample.label}
                     </button>

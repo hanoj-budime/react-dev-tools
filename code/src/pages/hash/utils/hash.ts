@@ -37,7 +37,7 @@ export const ALGORITHMS: AlgorithmSpec[] = [
     note: `Keyed digest using ${id}`,
     file: true,
     params: [
-      { id: "key", label: "Secret key", hint: "Stays in this page" },
+      { id: "key", label: "Secret key", hint: "Stays in this page; sample keys are for testing only" },
     ],
   })),
 ];
