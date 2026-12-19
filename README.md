@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
 
-A single **React + TypeScript + Vite + Tailwind** application that bundles three developer
+A single **React + TypeScript + Vite + Tailwind** application that bundles four developer
 utilities behind one shell, one theme and one build.
 
 👉 **Live:** https://hanoj-budime.github.io/react-dev-tools/
@@ -12,7 +12,8 @@ utilities behind one shell, one theme and one build.
 | --- | --- | --- |
 | Encoder / Decoder | `/encoder-decoder` | URL, Base64, Base64URL, Hex, HTML entities, Unicode escapes, JWT decode |
 | JSON Viewer & Editor | `/json-viewer` | Pretty print, minify, stringify, validate, collapsible tree, key/value/type search |
-| Cognito Hosted UI | `/cognito-hosted-ui` | Parse and build AWS Cognito Hosted UI OAuth/OIDC authorization URLs |
+| Hash & HMAC | `/hash` | SHA-1/SHA-256/SHA-384/SHA-512 checksums and HMAC signatures using Web Crypto; text or file input, hex/Base64/Base64URL output, and digest comparison |
+| Cognito Hosted UI | `/cognito-hosted-ui` | Parse and build AWS Cognito Hosted UI OAuth/OIDC authorization URLs, including state and PKCE |
 
 Everything runs in the browser. No input is uploaded anywhere.
 
@@ -64,6 +65,7 @@ code/
 │  ├─ pages/
 │  │  ├─ home/
 │  │  ├─ encoder-decoder/      # page + utils/codecs.ts
+│  │  ├─ hash/                 # SHA checksums and HMAC via Web Crypto
 │  │  ├─ json-viewer/          # page + components/ + context/ + utils/
 │  │  ├─ cognito-hosted-ui/    # page + utils/cognito.ts
 │  │  └─ not-found/
