@@ -15,6 +15,7 @@ export interface Codec {
   label: string;
   hint: string;
   decodeOnly?: boolean;
+  encodeOnly?: boolean;
   encode: (input: string) => string;
   decode: (input: string) => string;
 }
@@ -103,7 +104,130 @@ export function htmlEncode(text: string): string {
 
 export function htmlDecode(text: string): string {
   const doc = new DOMParser().parseFromString(text, "text/html");
-  return doc.documentElement.textContent ?? "";
+  return doc.body.textContent ?? "";
+}
+
+/** Removes every tag and returns the remaining text. */
+export function htmlStrip(text: string): string {
+  const doc = new DOMParser().parseFromString(text, "text/html");
+  return (doc.body.textContent ?? "").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/* --------------------------------------------------------- Base32 ---- */
+
+const B32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+export function base32Encode(text: string): string {
+  const bytes = utf8ToBytes(text);
+  let bits = 0;
+  let value = 0;
+  let out = "";
+
+  for (const byte of bytes) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      out += B32_ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += B32_ALPHABET[(value << (5 - bits)) & 31];
+  while (out.length % 8 !== 0) out += "=";
+  return out;
+}
+
+export function base32Decode(text: string): string {
+  const cleaned = text.trim().replace(/\s+/g, "").replace(/=+$/, "").toUpperCase();
+  if (!cleaned) return "";
+  if (!/^[A-Z2-7]+$/.test(cleaned)) throw new Error("Base32 uses the letters A-Z and the digits 2-7 only.");
+
+  let bits = 0;
+  let value = 0;
+  const out: number[] = [];
+
+  for (const ch of cleaned) {
+    value = (value << 5) | B32_ALPHABET.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return bytesToUtf8(new Uint8Array(out));
+}
+
+/* --------------------------------------------------------- Base58 ---- */
+
+/** Bitcoin alphabet: no 0, O, I or l, so a digest is safe to read aloud. */
+const B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+export function base58Encode(text: string): string {
+  const bytes = utf8ToBytes(text);
+  let zeros = 0;
+  while (zeros < bytes.length && bytes[zeros] === 0) zeros += 1;
+
+  const digits: number[] = [0];
+  for (let i = zeros; i < bytes.length; i += 1) {
+    let carry = bytes[i];
+    for (let j = 0; j < digits.length; j += 1) {
+      carry += digits[j] << 8;
+      digits[j] = carry % 58;
+      carry = (carry / 58) | 0;
+    }
+    while (carry > 0) {
+      digits.push(carry % 58);
+      carry = (carry / 58) | 0;
+    }
+  }
+
+  return "1".repeat(zeros) + digits.reverse().map((d) => B58_ALPHABET[d]).join("");
+}
+
+export function base58Decode(text: string): string {
+  const cleaned = text.trim().replace(/\s+/g, "");
+  if (!cleaned) return "";
+
+  let zeros = 0;
+  while (zeros < cleaned.length && cleaned[zeros] === "1") zeros += 1;
+
+  const bytes: number[] = [0];
+  for (let i = zeros; i < cleaned.length; i += 1) {
+    const index = B58_ALPHABET.indexOf(cleaned[i]);
+    if (index < 0) throw new Error(`"${cleaned[i]}" is not a Base58 character (0, O, I and l are excluded).`);
+    let carry = index;
+    for (let j = 0; j < bytes.length; j += 1) {
+      carry += bytes[j] * 58;
+      bytes[j] = carry & 255;
+      carry >>= 8;
+    }
+    while (carry > 0) {
+      bytes.push(carry & 255);
+      carry >>= 8;
+    }
+  }
+
+  const out = new Uint8Array(zeros + bytes.length);
+  out.set(bytes.reverse(), zeros);
+  return bytesToUtf8(out);
+}
+
+/* ------------------------------------------------------- Hex dump ---- */
+
+/** Classic offset / hex / ASCII dump, 16 bytes to a row. */
+export function hexDump(text: string): string {
+  const bytes = utf8ToBytes(text);
+  const rows: string[] = [];
+
+  for (let i = 0; i < bytes.length; i += 16) {
+    const slice = Array.from(bytes.slice(i, i + 16));
+    const hex = slice.map((b) => b.toString(16).padStart(2, "0"));
+    const left = hex.slice(0, 8).join(" ").padEnd(23, " ");
+    const right = hex.slice(8).join(" ").padEnd(23, " ");
+    const ascii = slice.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : ".")).join("");
+    rows.push(`${i.toString(16).padStart(8, "0")}  ${left}  ${right}  |${ascii}|`);
+  }
+
+  return rows.join("\n");
 }
 
 /* --------------------------------------------------------- Unicode ---- */
@@ -188,6 +312,20 @@ export const CODECS: Codec[] = [
     decode: base64UrlDecode,
   },
   {
+    id: "base32",
+    label: "Base32",
+    hint: "RFC 4648 alphabet, A-Z and 2-7",
+    encode: base32Encode,
+    decode: base32Decode,
+  },
+  {
+    id: "base58",
+    label: "Base58",
+    hint: "Bitcoin alphabet - no 0, O, I or l",
+    encode: base58Encode,
+    decode: base58Decode,
+  },
+  {
     id: "hex",
     label: "Hex",
     hint: "UTF-8 bytes as hexadecimal",
@@ -200,6 +338,26 @@ export const CODECS: Codec[] = [
     hint: "Escapes & < > \" '",
     encode: htmlEncode,
     decode: htmlDecode,
+  },
+  {
+    id: "html-strip",
+    label: "HTML strip (decode only)",
+    hint: "Removes every tag and leaves the text",
+    decodeOnly: true,
+    encode: () => {
+      throw new Error("Stripping tags only works one way.");
+    },
+    decode: htmlStrip,
+  },
+  {
+    id: "hexdump",
+    label: "Hex dump (encode only)",
+    hint: "Offset, hex bytes and ASCII, 16 per row",
+    encodeOnly: true,
+    encode: hexDump,
+    decode: () => {
+      throw new Error("A hex dump cannot be turned back into text here - use Hex instead.");
+    },
   },
   {
     id: "unicode",

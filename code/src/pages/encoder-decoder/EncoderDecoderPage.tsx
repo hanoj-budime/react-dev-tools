@@ -35,12 +35,15 @@ export function EncoderDecoderPage() {
   const codec = codecById(format);
   const debouncedInput = useDebouncedValue(input, 150);
 
-  // JWT only decodes - flip the mode automatically rather than erroring.
+  // Some codecs only work one way - flip the mode rather than showing an error.
+  const oneWay = Boolean(codec.decodeOnly || codec.encodeOnly);
+
   useEffect(() => {
     if (codec.decodeOnly && mode !== "decode") setMode("decode");
-  }, [codec.decodeOnly, mode, setMode]);
+    else if (codec.encodeOnly && mode !== "encode") setMode("encode");
+  }, [codec.decodeOnly, codec.encodeOnly, mode, setMode]);
 
-  const effectiveMode: Mode = codec.decodeOnly ? "decode" : mode;
+  const effectiveMode: Mode = codec.decodeOnly ? "decode" : codec.encodeOnly ? "encode" : mode;
 
   const result = useMemo(
     () => runCodec(codec, effectiveMode, debouncedInput),
@@ -48,8 +51,8 @@ export function EncoderDecoderPage() {
   );
 
   function handleSwap() {
-    if (codec.decodeOnly) {
-      notify("JWT is decode-only, so there is nothing to swap.", "warning");
+    if (oneWay) {
+      notify(`${codec.label.replace(/ \(.*\)$/, "")} only works in one direction.`, "warning");
       return;
     }
     // Recompute synchronously: `result` lags the input by the debounce window.
@@ -130,7 +133,7 @@ export function EncoderDecoderPage() {
                 { value: "encode", label: "Encode" },
                 { value: "decode", label: "Decode" },
               ]}
-              disabled={codec.decodeOnly}
+              disabled={oneWay}
             />
             <Button size="sm" onClick={handleSwap} title="Send the result back to the input and flip direction">
               <ArrowRightLeft className="h-4 w-4" />
