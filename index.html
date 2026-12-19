@@ -1,34 +1,52 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <meta name="theme-color" content="#0b1220" />
 
-  <title>Dev Tools</title>
+  <title>Dev Tools - Encoder/Decoder, JSON Viewer, Cognito Hosted UI</title>
 
-  <!-- SEO Meta Tags -->
-  <meta name="description" content="Dev Tools - A collection of useful developer tools for various tasks." />
-  <meta name="keywords" content="developer tools, utilities, productivity" />
+  <!-- SEO -->
+  <meta name="description"
+    content="Dev Tools - a fast, offline-friendly collection of developer utilities: Encoder/Decoder, JSON Viewer & Editor, and AWS Cognito Hosted UI URL builder." />
+  <meta name="keywords"
+    content="developer tools, encoder, decoder, base64, url encode, hex, json viewer, json formatter, aws cognito, hosted ui, oauth, oidc" />
   <meta name="author" content="Hanoj Budime" />
 
-  <!-- Open Graph / Social Media -->
+  <!-- Open Graph -->
   <meta property="og:title" content="Dev Tools" />
-  <meta property="og:description" content="A collection of useful developer tools for various tasks." />
+  <meta property="og:description" content="Encoder/Decoder, JSON Viewer & Editor, and AWS Cognito Hosted UI URL builder in one place." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://github.com/hanoj-budime/react-dev-tools" />
-  <meta property="og:image" content="/icon.png" />
+  <meta property="og:url" content="https://hanoj-budime.github.io/react-dev-tools/" />
 
-  <!-- Twitter Card -->
+  <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Dev Tools" />
-  <meta name="twitter:description" content="A collection of useful developer tools for various tasks." />
-  <meta name="twitter:image" content="/icon.png" />
+  <meta name="twitter:description" content="Encoder/Decoder, JSON Viewer & Editor, and AWS Cognito Hosted UI URL builder in one place." />
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/react-dev-tools/favicon.svg">
-  <script type="module" crossorigin src="/react-dev-tools/assets/index-DbGalqbr.js"></script>
-  <link rel="stylesheet" crossorigin href="/react-dev-tools/assets/index-DddSWoeU.css">
+  <link rel="icon" type="image/svg+xml" href="/react-dev-tools/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+
+  <script>
+    // Apply the saved theme before first paint so there is no flash.
+    (function () {
+      try {
+        var stored = localStorage.getItem("devtools:theme");
+        var mode = stored || "system";
+        var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      } catch (e) { /* storage unavailable - keep default */ }
+    })();
+  </script>
+  <script type="module" crossorigin src="/react-dev-tools/assets/index-CmTezYKf.js"></script>
+  <link rel="stylesheet" crossorigin href="/react-dev-tools/assets/index-CT9t1Tb_.css">
 </head>
 
 <body>
