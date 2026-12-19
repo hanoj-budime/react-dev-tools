@@ -1,4 +1,4 @@
-import { Braces, KeyRound, Replace, type LucideIcon } from "lucide-react";
+import { Braces, Fingerprint, KeyRound, Replace, type LucideIcon } from "lucide-react";
 
 export interface ToolMeta {
   /** Stable id, also used for per-tool storage keys. */
@@ -43,6 +43,18 @@ export const TOOLS: ToolMeta[] = [
     icon: Braces,
     accent: "from-emerald-500 to-teal-600",
     keywords: ["json", "format", "pretty", "minify", "validate", "tree", "viewer", "editor", "stringify"],
+  },
+  {
+    id: "hash",
+    path: "/hash",
+    name: "Hash & HMAC",
+    navLabel: "Hash",
+    tagline: "Checksums and keyed signatures",
+    description:
+      "Compute SHA-1, SHA-256, SHA-384 and SHA-512 digests of text or a dropped file, or sign with HMAC. Output as hex, Base64 or Base64URL and compare against a published checksum.",
+    icon: Fingerprint,
+    accent: "from-amber-500 to-orange-600",
+    keywords: ["hash", "checksum", "sha", "sha256", "sha512", "hmac", "digest", "signature", "integrity"],
   },
   {
     id: "cognito-hosted-ui",

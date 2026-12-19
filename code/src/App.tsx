@@ -5,6 +5,7 @@ import { ToastProvider } from "@/app/providers/ToastProvider";
 import { HomePage } from "@/pages/home/HomePage";
 import { EncoderDecoderPage } from "@/pages/encoder-decoder/EncoderDecoderPage";
 import { JsonViewerPage } from "@/pages/json-viewer/JsonViewerPage";
+import { HashPage } from "@/pages/hash/HashPage";
 import { CognitoHostedUiPage } from "@/pages/cognito-hosted-ui/CognitoHostedUiPage";
 import { NotFoundPage } from "@/pages/not-found/NotFoundPage";
 
@@ -17,6 +18,7 @@ export default function App() {
             <Route index element={<HomePage />} />
             <Route path="encoder-decoder" element={<EncoderDecoderPage />} />
             <Route path="json-viewer" element={<JsonViewerPage />} />
+            <Route path="hash" element={<HashPage />} />
             <Route path="cognito-hosted-ui" element={<CognitoHostedUiPage />} />
             {/* Legacy per-repo paths keep working. */}
             <Route path="react-encoder-decoder-editor" element={<Navigate to="/encoder-decoder" replace />} />
